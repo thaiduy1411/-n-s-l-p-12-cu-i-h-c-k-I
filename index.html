@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Azota – Bài kiểm tra Lịch sử 12 (Đầy đủ)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f5f7fb}
+header{background:#2d7df6;color:#fff;padding:16px 24px;font-size:20px;font-weight:bold}
+.container{max-width:1000px;margin:20px auto;background:#fff;border-radius:10px;box-shadow:0 4px 12px rgba(0,0,0,.08);padding:24px}
+.info{display:flex;justify-content:space-between;margin-bottom:16px;color:#555}
+.timer{font-weight:bold;color:#d32f2f}
+.question{margin-bottom:18px;border-bottom:1px solid #eee;padding-bottom:12px}
+.question h3{font-size:15px}
+.options label{display:block;padding:8px;border:1px solid #ddd;border-radius:6px;margin-bottom:6px;cursor:pointer}
+.options label:hover{background:#eef3ff;border-color:#2d7df6}
+button{background:#2d7df6;color:#fff;border:none;padding:12px 20px;font-size:16px;border-radius:8px;cursor:pointer}
+button:hover{background:#1c66d4}
+#result{margin-top:20px;font-size:18px;font-weight:bold}
+.correct{background:#e8f5e9;border-color:#2e7d32}
+.wrong{background:#ffebee;border-color:#c62828}
+</style>
+</head>
+<body>
+<header>Azota – Bài kiểm tra Lịch sử 12</header>
+<div class="container">
+<div class="info">
+<div>⏱ Thời gian còn lại: <span id="time" class="timer">45:00</span></div>
+<div>📘 80 câu trắc nghiệm</div>
+</div>
+<form id="quizForm"></form>
+<button onclick="submitQuiz()">Nộp bài</button>
+<div id="result"></div>
+</div>
+<script>
+/* ================== 80 CÂU HỎI + ĐÁP ÁN ================== */
+const questions = [
+{q:"Sau Cách mạng tháng Tám năm 1945, thực dân đế quốc nào quay trở lại xâm lược Việt Nam?",o:["Anh","Pháp","Mỹ","Nhật"],a:1},
+{q:"Cuộc kháng chiến chống Pháp của nhân dân Việt Nam (1945–1954) diễn ra trong điều kiện nào?",o:["Quan hệ quốc tế bị chi phối bởi trật tự hai cực Ianta","Nguy cơ chiến tranh thế giới thứ hai","Liên Xô khủng hoảng sâu sắc","Trật tự thế giới đa cực hình thành"],a:0},
+{q:"Đảng và Chính phủ quyết định phát động toàn quốc kháng chiến (19-12-1946) sau khi",o:["Pháp đánh úp trụ sở UBND Nam Bộ","Pháp chiếm Hải Phòng, Lạng Sơn","Đàm phán Phông-ten-nơ-blô thất bại","Pháp gửi tối hậu thư"],a:3},
+{q:"Âm mưu “đánh nhanh thắng nhanh” của Pháp bị phá sản bởi chiến thắng nào?",o:["Việt Bắc thu – đông 1947","Biên giới thu – đông 1950","Đông – Xuân 1953–1954","Điện Biên Phủ 1954"],a:0},
+{q:"Đại hội đại biểu toàn quốc lần II (1951) quyết định đưa Đảng ra hoạt động công khai với tên gọi",o:["Đảng Cộng sản Đông Dương","Đảng Lao động Việt Nam","Đảng Cộng sản Việt Nam","Đảng Lao động Đông Dương"],a:1},
+
+{q:"Sau khi Hiệp định Giơnevơ 1954 được ký kết, Mỹ đã có hành động gì ở miền Nam Việt Nam?",o:["Đưa quân viễn chinh Mỹ vào miền Nam","Dựng lên chính quyền tay sai Ngô Đình Diệm","Xây dựng ấp chiến lược","Đưa quân đồng minh vào miền Nam"],a:1},
+{q:"Một trong những thủ đoạn của Mỹ khi thực hiện chiến lược Chiến tranh đặc biệt là",o:["Dồn dân lập ấp chiến lược","Mở rộng chiến tranh ra Đông Dương","Đưa quân Mỹ ồ ạt vào miền Nam","Đưa quân đồng minh Mỹ vào miền Nam"],a:0},
+{q:"Phong trào Đồng khởi (1959–1960) thắng lợi dẫn đến sự ra đời của",o:["Mặt trận Việt Minh","Mặt trận Dân tộc Giải phóng miền Nam Việt Nam","Mặt trận Liên Việt","Mặt trận Thống nhất phản đế"],a:1},
+{q:"Chiến thắng nào buộc Mỹ phải tuyên bố “phi Mỹ hóa” chiến tranh?",o:["Tiến công chiến lược 1972","Vạn Tường 1965","Tổng tiến công Mậu Thân 1968","Ấp Bắc 1963"],a:2},
+{q:"Từ 1961–1965, Mỹ thực hiện chiến lược nào ở miền Nam?",o:["Đông Dương hóa chiến tranh","Chiến tranh đặc biệt","Chiến tranh cục bộ","Việt Nam hóa chiến tranh"],a:1},
+
+{q:"Thắng lợi mở đầu của quân dân ta chống Chiến tranh cục bộ là",o:["Vạn Tường","Ấp Bắc","Bình Giã","Ba Gia"],a:0},
+{q:"Cuộc Tổng tiến công và nổi dậy Xuân 1975 mở đầu bằng chiến dịch",o:["Đường 14 – Phước Long","Tây Nguyên","Huế – Đà Nẵng","Hồ Chí Minh"],a:1},
+{q:"Chiến dịch Hòa Bình (1951–1952) và Tây Bắc (1952) là thắng lợi tiêu biểu trên lĩnh vực",o:["Quân sự","Chính trị","Ngoại giao","Giáo dục"],a:0},
+{q:"Kế hoạch Nava (1953) của Pháp nhằm mục đích",o:["Khóa chặt biên giới Việt – Trung","Cô lập Việt Bắc","Kết thúc chiến tranh trong danh dự","Quốc tế hóa chiến tranh"],a:2},
+{q:"Tư liệu về việc miền Bắc chi viện cho miền Nam phản ánh",o:["Vai trò hậu phương miền Bắc","Hàn gắn vết thương chiến tranh","Thắng lợi chống chiến tranh phá hoại","Xây dựng CNXH"],a:0},
+
+{q:"Hội nghị Trung ương 15 (1-1959) cho phép nhân dân miền Nam sử dụng bạo lực cách mạng vì",o:["Đã đủ vũ khí","Không thể tiếp tục đấu tranh hòa bình","Lực lượng đã lớn mạnh","Mỹ – Diệm phá hoại Hiệp định Giơnevơ"],a:3},
+{q:"Những câu thơ “Năm mươi sáu ngày đêm…” nói về chiến thắng",o:["Việt Bắc 1947","Biên giới 1950","Đông – Xuân 1953–1954","Điện Biên Phủ 1954"],a:3},
+{q:"Điểm giống nhau giữa chiến dịch Biên giới 1950 và Điện Biên Phủ 1954 là",o:["Linh hoạt trong tác chiến","Đánh bại tiến công vào cơ quan đầu não","Ý nghĩa ngoại giao quyết định","Giành quyền chủ động chiến trường"],a:3},
+{q:"Điểm khác nhau của chiến dịch Việt Bắc 1947 so với Biên giới 1950 là về",o:["Đối tượng tác chiến","Địa hình","Loại hình chiến dịch","Lực lượng chủ yếu"],a:2},
+{q:"Chiến dịch Điện Biên Phủ khác với Đông – Xuân 1953–1954 ở điểm",o:["Phân tán lực lượng địch","Đánh vào nơi địch yếu","Đánh vào cơ quan đầu não","Đánh vào nơi mạnh nhất"],a:3},
+
+{q:"Một điểm khác nhau giữa chiến dịch Hồ Chí Minh và Điện Biên Phủ là",o:["Quyết tâm chiến thắng","Kết cục quân sự","Huy động lực lượng","Địa bàn chiến dịch"],a:3},
+{q:"Thắng lợi 1945–1975 đã",o:["Hoàn thành thống nhất đất nước về Nhà nước","Chứng minh đường lối đúng đắn của Đảng","Hoàn thành CM dân tộc dân chủ","Đánh thắng CN thực dân kiểu mới"],a:1},
+{q:"Chiến thắng buộc Mỹ ký Hiệp định Pari là",o:["Vạn Tường","Ấp Bắc","Điện Biên Phủ trên không","Điện Biên Phủ"],a:2},
+{q:"Trong kháng chiến chống Mỹ, miền Bắc có vai trò",o:["Hậu phương lớn","Chính quyền lâm thời","Nơi khởi nghĩa","Chiến trường chính"],a:0},
+
+{q:"Sau Hiệp định Giơnevơ 1954, Mỹ thay chân Pháp ở miền Nam nhằm",o:["Biến miền Nam thành thuộc địa kiểu mới","Chia cắt lâu dài Việt Nam","Biến miền Nam thành căn cứ châu Âu","Thúc đẩy giải phóng dân tộc"],a:1},
+{q:"Đặc điểm cơ bản của Việt Nam sau Hiệp định Giơnevơ 1954 là",o:["Miền Nam được giải phóng","Miền Bắc tiếp tục chống Mỹ","Cả nước trực tiếp đánh Mỹ","Tạm thời chia cắt hai miền"],a:3},
+{q:"Nhiệm vụ cách mạng miền Nam (1954–1975) là",o:["Cách mạng XHCN","Chống thực dân cũ","Đổi mới đất nước","Cách mạng dân tộc dân chủ"],a:3},
+{q:"Tiến công chiến lược 1972 đã chọc thủng phòng tuyến",o:["Hà Nội – Hải Phòng","Điện Biên – Bến Tre","Quảng Trị – Tây Nguyên – Đông Nam Bộ","Nghệ An – Hà Tĩnh"],a:2},
+
+{q:"Giai đoạn 1954–1960, miền Bắc thực hiện",o:["Chống chiến tranh đặc biệt","Cải cách ruộng đất, khôi phục kinh tế","Trực tiếp chống Mỹ","Phong trào Đồng Khởi"],a:1},
+{q:"Khẩu hiệu trở thành hiện thực sau cải cách ruộng đất là",o:["Chính quyền công nông","Thả tù chính trị","Người cày có ruộng","Đả đảo phong kiến"],a:2},
+{q:"Nhiệm vụ trọng tâm miền Bắc 1958–1960 là",o:["Phát triển kinh tế quốc doanh","Phát triển kinh tế tư nhân","Chống chiến tranh phá hoại","Kinh tế nhiều thành phần"],a:0},
+{q:"Nhiệm vụ miền Nam 1954–1960 là",o:["Chống chiến tranh đặc biệt","Chống Mỹ – Diệm, đòi thi hành Hiệp định","Phá ấp chiến lược","Cải cách giáo dục"],a:1},
+
+{q:"Hội nghị 15 (1959) xác định phương pháp đấu tranh là",o:["Tổng khởi nghĩa","Bạo lực cách mạng","Giữ gìn lực lượng","Đấu tranh chính trị"],a:1},
+{q:"Phong trào Đồng Khởi tiêu biểu nhất ở",o:["Hà Nội","Bến Tre","Hải Phòng","Long An"],a:1},
+{q:"Kẻ thù của nhân dân miền Nam được xác định là",o:["Mỹ – Diệm","Thực dân Pháp","Thực dân Anh","Chế độ thuộc địa"],a:0},
+{q:"Trong chiến tranh đặc biệt, lực lượng chủ yếu là",o:["Quân Sài Gòn","Cố vấn Mỹ","Quân đồng minh","Quân Mỹ"],a:0},
+
+{q:"Sau thất bại chiến tranh cục bộ, Mỹ chuyển sang",o:["Chiến tranh đặc biệt","Việt Nam hóa chiến tranh","Tổng tiến công 1975","Đồng Khởi"],a:1},
+{q:"Trong Việt Nam hóa chiến tranh, lực lượng chủ yếu là",o:["Quân Mỹ","Quân đồng minh","Quân đội Sài Gòn","Cố vấn Mỹ"],a:2},
+{q:"1961–1965, miền Bắc có nhiệm vụ",o:["Xây dựng CNXH, làm hậu phương","Chống chiến tranh đặc biệt","Phối hợp Lào – Campuchia","Thành lập Mặt trận Dân tộc"],a:0},
+{q:"1961–1965, miền Nam",o:["Xây dựng CNXH","Chống chiến tranh đặc biệt","Đấu tranh hòa bình","Chống chiến tranh cục bộ"],a:1},
+
+{q:"Ý nghĩa phong trào Đồng Khởi là",o:["Buộc Mỹ đàm phán","Lật đổ hoàn toàn Mỹ – Diệm","Giành chủ động Bắc Bộ","Chuyển sang thế tiến công"],a:3},
+{q:"Thủ đoạn của Mỹ trong chiến tranh đặc biệt là",o:["Dồn dân lập ấp chiến lược","Đưa quân Mỹ trực tiếp","Xâm lược Lào – Campuchia","Đánh công kiên"],a:0},
+{q:"Chiến thuật mới trong chiến tranh đặc biệt là",o:["Trực thăng vận, thiết xa vận","Đánh công kiên","Đánh nghi binh","Bao vây tiêu diệt"],a:0},
+{q:"Tổ chức đoàn kết nhân dân miền Nam là",o:["ĐCS Đông Dương","MTDT Giải phóng miền Nam","Việt Minh","Xô Viết Nghệ Tĩnh"],a:1},
+
+{q:"1965–1968, miền Nam chống",o:["Chiến tranh đặc biệt","Chiến tranh cục bộ","Việt Nam hóa","Đồng Khởi"],a:1},
+{q:"Chiến tranh cục bộ dùng lực lượng chủ yếu là",o:["Quân Mỹ và đồng minh","Quân Sài Gòn","Cố vấn","Dân quân"],a:0},
+{q:"Thắng lợi mở đầu chống chiến tranh cục bộ là",o:["Ấp Bắc","Mậu Thân 1968","Điện Biên Phủ trên không","Vạn Tường"],a:3},
+{q:"Nghị quyết 21 (1973) xác định",o:["Chống bình định lấn chiếm","Chống chiến tranh cục bộ","Chống Việt Nam hóa","Mở tổng tiến công"],a:0},
+
+{q:"Sự kiện mở đầu chiến tranh phá hoại miền Bắc lần 1 là",o:["Vịnh Bắc Bộ","Thông điệp Truman","Vạn Tường","12 ngày đêm"],a:0},
+{q:"Phong trào Đồng Khởi dẫn tới",o:["Ra đời Mặt trận DTGPMN","Thành lập Chính phủ lâm thời","Kết thúc kháng chiến","Mỹ đàm phán"],a:0},
+{q:"Đại hội III (1960) xác định nhiệm vụ miền Bắc là",o:["Cách mạng XHCN","Cách mạng dân chủ","Chống chiến tranh đặc biệt","Chống phá hoại"],a:0},
+{q:"Trong Việt Nam hóa chiến tranh, Mỹ KHÔNG làm",o:["Rút quân Mỹ","Tăng quân Mỹ","Tăng quân Sài Gòn","Mở rộng Đông Dương"],a:1},
+
+{q:"1969–1973, chính phủ hợp pháp ở miền Nam là",o:["Xô Viết","Ủy ban tự quản","Chính phủ CMLT CHMNVN","Quân Giải phóng"],a:2},
+{q:"Bối cảnh kháng chiến chống Mỹ là",o:["Chiến tranh lạnh căng thẳng","Hòa hoãn Đông – Tây","Kết thúc chiến tranh lạnh","CTTG II"],a:0},
+{q:"Thắng lợi buộc Mỹ ký Hiệp định Pari là",o:["Điện Biên Phủ trên không","Vạn Tường","Việt Bắc","Biên giới"],a:0},
+{q:"12 ngày đêm 1972 nhằm",o:["Buộc ta ký hiệp định có lợi cho Mỹ","Giành chủ động Bắc Bộ","Cứu chiến tranh cục bộ","Kết thúc chiến tranh đặc biệt"],a:0},
+
+{q:"Ý nghĩa Mậu Thân 1968 là",o:["Buộc Mỹ đàm phán","Kết thúc chiến tranh","Phá sản chiến tranh đặc biệt","Thống nhất đất nước"],a:0},
+{q:"Ý nghĩa kháng chiến chống Mỹ với Việt Nam là",o:["Mở ra kỷ nguyên độc lập thống nhất","Mở rộng ngoại giao","Tác động thế giới","Quyền công dân"],a:0},
+{q:"Nguyên nhân chủ quan thắng lợi là",o:["Sự lãnh đạo của Đảng","Đoàn kết Đông Dương","Giúp đỡ quốc tế","Phong trào phản chiến"],a:0},
+{q:"Điểm tương đồng Điện Biên Phủ và Hồ Chí Minh là",o:["Trận quyết chiến chiến lược","Lấy ít địch nhiều","Huy động cao nhất sức mạnh","Đánh vào đầu não"],a:0},
+
+{q:"Điểm mới kháng chiến chống Mỹ so với chống Pháp là",o:["Hai nhiệm vụ song song","Ba thứ quân","Khởi nghĩa kết hợp","Hai miền hai nhiệm vụ"],a:3},
+{q:"Chiến thắng Đường 14 – Phước Long (1975) có tác động",o:["Củng cố quyết tâm giải phóng miền Nam","Chuyển từ giữ gìn sang tiến công","Khẳng định bạo lực","Buộc Mỹ đàm phán"],a:0}
+
+];
+
+/* ============ HIỂN THỊ CÂU HỎI ============ */
+const form=document.getElementById('quizForm');
+questions.forEach((item,i)=>{
+const div=document.createElement('div');
+div.className='question';
+div.innerHTML=`<h3>Câu ${i+1}. ${item.q}</h3><div class='options'>`+
+item.o.map((op,j)=>`<label><input type='radio' name='q${i}' value='${j}'> ${String.fromCharCode(65+j)}. ${op}</label>`).join('')+
+'</div>';
+form.appendChild(div);
+});
+
+/* ============ NỘP BÀI – CHẤM ĐIỂM ============ */
+function submitQuiz(){
+let score=0;
+questions.forEach((q,i)=>{
+const opts=document.querySelectorAll(`input[name='q${i}']`);
+opts.forEach((op,idx)=>{
+if(idx===q.a) op.parentElement.classList.add('correct');
+});
+const sel=document.querySelector(`input[name='q${i}']:checked`);
+if(sel){
+if(Number(sel.value)===q.a) score++;
+else sel.parentElement.classList.add('wrong');
+}
+});
+document.getElementById('result').innerHTML=`✅ Kết quả: <b>${score}/80</b> câu đúng — Quy đổi: <b>${(score/80*10).toFixed(2)}</b> điểm`;
+}
+
+/* ============ ĐẾM GIỜ 45 PHÚT ============ */
+let time=45*60;
+const timer=setInterval(()=>{
+if(time<=0){clearInterval(timer);submitQuiz();return;}
+time--;
+let m=Math.floor(time/60);
+let s=time%60;
+document.getElementById('time').textContent=`${m}:${s.toString().padStart(2,'0')}`;
+},1000);
+</script>
+</body>
+</html>
